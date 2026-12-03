@@ -1,0 +1,45 @@
+
+body {
+    background: #151515;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 30px;
+}
+
+h1 {
+    color: orange;
+}
+
+input, button {
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: orange;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#personagens {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    background: #292929;
+    padding: 15px;
+    border-radius: 12px;
+    width: 200px;
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+}
