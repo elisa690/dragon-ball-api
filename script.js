@@ -1,57 +1,52 @@
-const formulario = document.getElementById("formBusca");
-const campoNome = document.getElementById("nome");
-const container = document.getElementById("personagens");
-const mensagem = document.getElementById("mensagem");
+const form = document.getElementById('form-busca');
+const campoNome = document.getElementById('nome');
+const status = document.getElementById('status');
+const resultado = document.getElementById('resultado');
 
-formulario.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
+function criarCard(personagem) {
+  const card = document.createElement('article');
+  card.className = 'card';
 
-    const nome = campoNome.value.trim();
+  const imagem = document.createElement('img');
+  imagem.src = personagem.image;
+  imagem.alt = personagem.name;
 
-    if (!nome) {
-        mensagem.textContent = "Digite um personagem!";
-        return;
+  const nome = document.createElement('h2');
+  nome.textContent = personagem.name;
+
+  const raca = document.createElement('p');
+  raca.textContent = `Raça: ${personagem.race}`;
+
+  const ki = document.createElement('p');
+  ki.textContent = `Ki: ${personagem.ki}`;
+
+  card.append(imagem, nome, raca, ki);
+  resultado.appendChild(card);
+}
+
+form.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const termo = campoNome.value.trim();
+  resultado.replaceChildren();
+  if (!termo) {
+    status.textContent = 'Digite um nome.';
+    return;
+  }
+  const url = 'https://dragonball-api.com/api/characters';
+  status.textContent = 'Buscando personagens...';
+  try {
+    const resposta = await axios.get(url, {
+      params: { name: termo }
+    });
+    const personagens = resposta.data;
+    if (personagens.length === 0) {
+      status.textContent = 'Nenhum personagem encontrado.';
+      return;
     }
-
-    container.innerHTML = "";
-    mensagem.textContent = "Carregando...";
-
-    try {
-        const resposta = await axios.get(
-            "https://dragonball-api.com/api/characters",
-            {
-                params: {
-                    name: nome
-                }
-            }
-        );
-
-        const personagens = resposta.data;
-
-        if (personagens.length === 0) {
-            mensagem.textContent = "Nenhum personagem encontrado!";
-            return;
-        }
-
-        mensagem.textContent = "";
-
-        personagens.forEach((personagem) => {
-
-            const card = document.createElement("div");
-            card.classList.add("card");
-
-            card.innerHTML = `
-                <img src="${personagem.image}" alt="${personagem.name}">
-                <h2>${personagem.name}</h2>
-                <p>Raça: ${personagem.race}</p>
-                <p>Ki: ${personagem.ki}</p>
-            `;
-
-            container.appendChild(card);
-        });
-
-    } catch (erro) {
-        mensagem.textContent = "Erro ao consultar a API!";
-        console.log(erro);
-    }
+    personagens.forEach(criarCard);
+    status.textContent = `${personagens.length} resultado(s).`;
+  } catch (erro) {
+    console.error(erro);
+    status.textContent = 'Não foi possível realizar a consulta.';
+  }
 });
